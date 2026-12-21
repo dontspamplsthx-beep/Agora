@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fork patch applier (Milestone A: settings + context plumbing).
+"""Fork patch applier (settings+context plumbing, browser tool registration).
 
 Idempotent: each insertion is skipped when its marker text is already present.
 Any missing or non-unique anchor aborts without writing anything.
@@ -89,6 +89,35 @@ edit(
     '            browserEnabled = settings.browserToolEnabled.value,\n'
     '            fallbackEnabled = settings.fallbackModelsEnabled.value,\n'
     '            fallbackModelIds = settings.fallbackModelIds.value,\n',
+)
+
+STG = "app/src/main/java/com/newoether/agora/tool/SessionToolGroup.kt"
+edit(
+    STG,
+    '    WEB("web", linked = true),\n',
+    '    BROWSER("browser", linked = true),\n',
+)
+edit(
+    STG,
+    '            is WebSearchToolProvider -> WEB\n',
+    '            is BrowserToolProvider -> BROWSER\n',
+)
+edit(
+    STG,
+    '    SessionToolGroup.WEB -> context.webSearchEnabled\n',
+    '    SessionToolGroup.BROWSER -> context.browserEnabled\n',
+)
+
+GTE = "app/src/main/java/com/newoether/agora/viewmodel/GenerationToolExecutor.kt"
+edit(
+    GTE,
+    'import com.newoether.agora.tool.BuiltInToolNames\n',
+    'import com.newoether.agora.tool.BrowserToolProvider\n',
+)
+edit(
+    GTE,
+    '                    WebSearchToolProvider(),\n',
+    '                    BrowserToolProvider(app),\n',
 )
 
 print("fork patch applied")
